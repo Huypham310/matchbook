@@ -127,6 +127,7 @@ matchbook bench-protocol 2000000                   # decode / decode + match + e
 matchbook bench-queue                              # SPSC ring + 3-thread pipeline, paced latency
 matchbook replay --synthetic 2000000               # Poisson flow, latency histogram
 matchbook replay --trades data/coinbase_trades_sample.csv --symbol BTC-USD
+matchbook latency-hist --rate 1000000 --csv h.csv --svg h.svg   # paced pipeline histogram -> files
 ./build/release/bench/matchbook_bench              # Google Benchmark suite
 ```
 
@@ -290,6 +291,27 @@ What the numbers say:
   median flat up to 5M msg/s but can't stop preemption. Microsecond tails need isolated cores
   (Linux `isolcpus` + real-time priority), which a laptop doesn't give you.
 
+### Latency histogram export
+
+The percentiles above hide the shape of the tail, so `matchbook latency-hist` runs the 3-thread
+pipeline once at a fixed offered load (same stream as `bench-queue`) and writes the per-message
+latency histogram (power-of-two buckets) to files you can drop into docs:
+
+```bash
+matchbook latency-hist --messages 2000000 --rate 1000000 \
+    --csv docs/latency-hist-paced-1m.csv --svg docs/img/latency-hist-paced-1m.svg
+# options: --messages N, --rate msg/s, --pin (cores 2/4/6, like bench-queue), --csv f, --svg f
+```
+
+![Paced pipeline latency histogram](docs/img/latency-hist-paced-1m.svg)
+
+Sample output of one run: [CSV](docs/latency-hist-paced-1m.csv) ·
+[SVG](docs/img/latency-hist-paced-1m.svg) (unpinned, 1M msg/s, 2M messages, Ryzen AI 9 HX 370
+laptop, Windows 11, GCC 16 -O3). The y axis is log-scaled; the bulk sits at 128-1024 ns (94% of
+messages) and the long flat tail out to ~16 ms is the OS descheduling a spinning thread, not the
+matching code. It is a single run on a busy laptop, so the tail counts change from run to run;
+the shape is what repeats.
+
 ## Replay
 
 `matchbook replay` pushes a stream of wire messages through a `Session` one message at a time and times each one with the TSC (decode + match + encode the events).
@@ -396,7 +418,7 @@ batch speed-up, and `market_order_cost` against hand-computed fills.
 
 ## Tests and checks
 
-64 GoogleTest cases (book, matching, protocol, session, SPSC queue, replay) including randomized
+71 GoogleTest cases (book, matching, protocol, session, SPSC queue, replay) including randomized
 differential tests against a naive reference book, plus the 6 pytest cases above.
 
 `scripts/check_linux.sh` runs the heavier checks in one go (I run it in a plain Ubuntu container
@@ -410,7 +432,7 @@ from Windows, see [Setup](#linux-checks-asan-coverage-fuzzing)):
 
 | check | result |
 |---|---|
-| GoogleTest | 64 cases pass |
+| GoogleTest | 71 cases pass |
 | pytest | 6 cases pass |
 | ASan + UBSan | full suite passes, no reports |
 | line coverage (`src/` + `include/`) | 95% (738 / 770 lines) |
@@ -441,14 +463,14 @@ dev machine.
 ```text
 include/matchbook/   public headers (book, engine, protocol, session, pipeline, spsc, replay, ...)
 src/                 library sources
-tools/               matchbook CLI, export_trades.py (Redis -> CSV)
+tools/               matchbook CLI (incl. latency-hist CSV / SVG export), export_trades.py
 bench/               Google Benchmark suite
 tests/               GoogleTest cases + small CSV fixture
 fuzz/                libFuzzer target for Session
 python/              pybind11 module, Python package, tests, examples
 data/                sample Coinbase trades (CSV)
 scripts/             check_linux.sh (ASan, coverage, fuzz)
-docs/                architecture notes and diagrams
+docs/                architecture notes, diagrams, sample latency histogram (CSV + SVG)
 ```
 
 For component, memory, protocol and threading details see

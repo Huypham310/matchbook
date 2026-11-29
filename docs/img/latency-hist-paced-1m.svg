@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" font-family="sans-serif" font-size="11">
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="64" y="24" font-size="14" font-weight="bold">Pipeline latency, unpinned paced 1.0M msg/s, 2000000 messages</text>
+<line x1="64.0" y1="254.0" x2="744.0" y2="254.0" stroke="#dddddd"/>
+<text x="58.0" y="258.0" text-anchor="end">1</text>
+<line x1="64.0" y1="224.0" x2="744.0" y2="224.0" stroke="#dddddd"/>
+<text x="58.0" y="228.0" text-anchor="end">10</text>
+<line x1="64.0" y1="194.0" x2="744.0" y2="194.0" stroke="#dddddd"/>
+<text x="58.0" y="198.0" text-anchor="end">100</text>
+<line x1="64.0" y1="164.0" x2="744.0" y2="164.0" stroke="#dddddd"/>
+<text x="58.0" y="168.0" text-anchor="end">1000</text>
+<line x1="64.0" y1="134.0" x2="744.0" y2="134.0" stroke="#dddddd"/>
+<text x="58.0" y="138.0" text-anchor="end">10000</text>
+<line x1="64.0" y1="104.0" x2="744.0" y2="104.0" stroke="#dddddd"/>
+<text x="58.0" y="108.0" text-anchor="end">100000</text>
+<line x1="64.0" y1="74.0" x2="744.0" y2="74.0" stroke="#dddddd"/>
+<text x="58.0" y="78.0" text-anchor="end">1000000</text>
+<line x1="64.0" y1="44.0" x2="744.0" y2="44.0" stroke="#dddddd"/>
+<text x="58.0" y="48.0" text-anchor="end">10000000</text>
+<text x="14" y="164.0" text-anchor="middle" transform="rotate(-90 14 164.0)">messages per bucket (log scale)</text>
+<rect x="65.0" y="139.1" width="35.8" height="144.9" fill="#3b7dd8"><title>[64, 128) ns: 6737 messages</title></rect>
+<text x="82.9" y="136.1" text-anchor="middle" font-size="9">6737</text>
+<text x="82.9" y="298.0" text-anchor="end" transform="rotate(-45 82.9 298.0)">64</text>
+<rect x="102.8" y="73.4" width="35.8" height="210.6" fill="#3b7dd8"><title>[128, 256) ns: 1049098 messages</title></rect>
+<text x="120.7" y="70.4" text-anchor="middle" font-size="9">1049098</text>
+<text x="120.7" y="298.0" text-anchor="end" transform="rotate(-45 120.7 298.0)">128</text>
+<rect x="140.6" y="82.1" width="35.8" height="201.9" fill="#3b7dd8"><title>[256, 512) ns: 537654 messages</title></rect>
+<text x="158.4" y="79.1" text-anchor="middle" font-size="9">537654</text>
+<text x="158.4" y="298.0" text-anchor="end" transform="rotate(-45 158.4 298.0)">256</text>
+<rect x="178.3" y="89.8" width="35.8" height="194.2" fill="#3b7dd8"><title>[512, 1024) ns: 296462 messages</title></rect>
+<text x="196.2" y="86.8" text-anchor="middle" font-size="9">296462</text>
+<text x="196.2" y="298.0" text-anchor="end" transform="rotate(-45 196.2 298.0)">512</text>
+<rect x="216.1" y="113.9" width="35.8" height="170.1" fill="#3b7dd8"><title>[1024, 2048) ns: 46599 messages</title></rect>
+<text x="234.0" y="110.9" text-anchor="middle" font-size="9">46599</text>
+<text x="234.0" y="298.0" text-anchor="end" transform="rotate(-45 234.0 298.0)">1024</text>
+<rect x="253.9" y="130.0" width="35.8" height="154.0" fill="#3b7dd8"><title>[2048, 4096) ns: 13581 messages</title></rect>
+<text x="271.8" y="127.0" text-anchor="middle" font-size="9">13581</text>
+<text x="271.8" y="298.0" text-anchor="end" transform="rotate(-45 271.8 298.0)">2048</text>
+<rect x="291.7" y="131.2" width="35.8" height="152.8" fill="#3b7dd8"><title>[4096, 8192) ns: 12388 messages</title></rect>
+<text x="309.6" y="128.2" text-anchor="middle" font-size="9">12388</text>
+<text x="309.6" y="298.0" text-anchor="end" transform="rotate(-45 309.6 298.0)">4096</text>
+<rect x="329.4" y="134.1" width="35.8" height="149.9" fill="#3b7dd8"><title>[8192, 16384) ns: 9902 messages</title></rect>
+<text x="347.3" y="131.1" text-anchor="middle" font-size="9">9902</text>
+<text x="347.3" y="298.0" text-anchor="end" transform="rotate(-45 347.3 298.0)">8192</text>
+<rect x="367.2" y="139.1" width="35.8" height="144.9" fill="#3b7dd8"><title>[16384, 32768) ns: 6762 messages</title></rect>
+<text x="385.1" y="136.1" text-anchor="middle" font-size="9">6762</text>
+<text x="385.1" y="298.0" text-anchor="end" transform="rotate(-45 385.1 298.0)">16384</text>
+<rect x="405.0" y="145.1" width="35.8" height="138.9" fill="#3b7dd8"><title>[32768, 65536) ns: 4267 messages</title></rect>
+<text x="422.9" y="142.1" text-anchor="middle" font-size="9">4267</text>
+<text x="422.9" y="298.0" text-anchor="end" transform="rotate(-45 422.9 298.0)">32768</text>
+<rect x="442.8" y="155.3" width="35.8" height="128.7" fill="#3b7dd8"><title>[65536, 131072) ns: 1951 messages</title></rect>
+<text x="460.7" y="152.3" text-anchor="middle" font-size="9">1951</text>
+<text x="460.7" y="298.0" text-anchor="end" transform="rotate(-45 460.7 298.0)">65536</text>
+<rect x="480.6" y="167.1" width="35.8" height="116.9" fill="#3b7dd8"><title>[131072, 262144) ns: 786 messages</title></rect>
+<text x="498.4" y="164.1" text-anchor="middle" font-size="9">786</text>
+<text x="498.4" y="298.0" text-anchor="end" transform="rotate(-45 498.4 298.0)">131072</text>
+<rect x="518.3" y="179.5" width="35.8" height="104.5" fill="#3b7dd8"><title>[262144, 524288) ns: 304 messages</title></rect>
+<text x="536.2" y="176.5" text-anchor="middle" font-size="9">304</text>
+<text x="536.2" y="298.0" text-anchor="end" transform="rotate(-45 536.2 298.0)">262144</text>
+<rect x="556.1" y="171.5" width="35.8" height="112.5" fill="#3b7dd8"><title>[524288, 1048576) ns: 564 messages</title></rect>
+<text x="574.0" y="168.5" text-anchor="middle" font-size="9">564</text>
+<text x="574.0" y="298.0" text-anchor="end" transform="rotate(-45 574.0 298.0)">524288</text>
+<rect x="593.9" y="162.2" width="35.8" height="121.8" fill="#3b7dd8"><title>[1048576, 2097152) ns: 1149 messages</title></rect>
+<text x="611.8" y="159.2" text-anchor="middle" font-size="9">1149</text>
+<text x="611.8" y="298.0" text-anchor="end" transform="rotate(-45 611.8 298.0)">1048576</text>
+<rect x="631.7" y="153.3" width="35.8" height="130.7" fill="#3b7dd8"><title>[2097152, 4194304) ns: 2269 messages</title></rect>
+<text x="649.6" y="150.3" text-anchor="middle" font-size="9">2269</text>
+<text x="649.6" y="298.0" text-anchor="end" transform="rotate(-45 649.6 298.0)">2097152</text>
+<rect x="669.4" y="144.2" width="35.8" height="139.8" fill="#3b7dd8"><title>[4194304, 8388608) ns: 4561 messages</title></rect>
+<text x="687.3" y="141.2" text-anchor="middle" font-size="9">4561</text>
+<text x="687.3" y="298.0" text-anchor="end" transform="rotate(-45 687.3 298.0)">4194304</text>
+<rect x="707.2" y="143.1" width="35.8" height="140.9" fill="#3b7dd8"><title>[8388608, 16777216) ns: 4966 messages</title></rect>
+<text x="725.1" y="140.1" text-anchor="middle" font-size="9">4966</text>
+<text x="725.1" y="298.0" text-anchor="end" transform="rotate(-45 725.1 298.0)">8388608</text>
+<line x1="64.0" y1="284.0" x2="744.0" y2="284.0" stroke="#444444"/>
+<text x="404.0" y="372" text-anchor="middle">latency (ns), lower edge of each power-of-two bucket; 2000000 messages</text>
+</svg>
