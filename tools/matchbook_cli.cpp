@@ -13,6 +13,7 @@
 #include <thread>
 #include <vector>
 
+#include "matchbook/histogram.hpp"
 #include "matchbook/pipeline.hpp"
 #include "matchbook/protocol.hpp"
 #include "matchbook/replay.hpp"
@@ -173,23 +174,83 @@ int bench_queue(std::size_t n) {
 /// the shape; this shows whether the tail is a smooth decay or a separate hump (sweeps,
 /// preemptions).
 void print_histogram(const std::vector<std::uint32_t>& lat) {
-    std::vector<std::size_t> buckets(33, 0);
-    for (std::uint32_t ns : lat) {
-        int b = 0;
-        while (b < 32 && (std::uint64_t{1} << (b + 1)) <= ns) ++b;
-        ++buckets[static_cast<std::size_t>(b)];
-    }
+    // bucketing lives in histogram.cpp now, so the CSV / SVG export uses the exact same bins
     const auto total = static_cast<double>(lat.size());
     std::printf("histogram (count per bucket, # = 2%% of messages):\n");
-    for (std::size_t b = 0; b < buckets.size(); ++b) {
-        if (buckets[b] == 0) continue;
-        const double share = static_cast<double>(buckets[b]) / total;
+    for (const auto& b : matchbook::latency_histogram(lat)) {
+        if (b.count == 0) continue;
+        const double share = static_cast<double>(b.count) / total;
         std::string bar(static_cast<std::size_t>(share * 50.0 + 0.5), '#');
         std::printf("  %10llu - %-10llu ns %10zu  %6.3f%%  %s\n",
-                    static_cast<unsigned long long>(b == 0 ? 0 : std::uint64_t{1} << b),
-                    static_cast<unsigned long long>(std::uint64_t{1} << (b + 1)), buckets[b],
-                    100.0 * share, bar.c_str());
+                    static_cast<unsigned long long>(b.lo_ns),
+                    static_cast<unsigned long long>(b.hi_ns), b.count, 100.0 * share, bar.c_str());
     }
+}
+
+/// `matchbook latency-hist`: one paced run of the 3-thread pipeline, then the latency histogram
+/// written as CSV and / or SVG (for the docs). Same stream and pinning as bench-queue.
+/// Chạy pipeline có pacing rồi xuất histogram ra file để dán vào README.
+int latency_hist_cmd(int argc, char** argv) {
+    using namespace matchbook;
+    std::size_t n = 2'000'000;
+    double rate = 1e6;
+    bool pinned = false;
+    std::string csv_path, svg_path;
+    for (int i = 2; i < argc; ++i) {
+        const std::string k = argv[i];
+        const bool has_value = i + 1 < argc;
+        if (k == "--pin") {
+            pinned = true;
+        } else if (k == "--messages" && has_value) {
+            n = std::strtoull(argv[++i], nullptr, 10);
+        } else if (k == "--rate" && has_value) {
+            rate = std::atof(argv[++i]);
+        } else if (k == "--csv" && has_value) {
+            csv_path = argv[++i];
+        } else if (k == "--svg" && has_value) {
+            svg_path = argv[++i];
+        } else {
+            std::fprintf(stderr, "latency-hist: bad or incomplete option '%s'\n", k.c_str());
+            return 1;
+        }
+    }
+    if (n == 0 || rate <= 0) {
+        std::fprintf(stderr, "latency-hist: --messages and --rate must be positive\n");
+        return 1;
+    }
+
+    const auto stream = make_stream(n, 42);
+    Pipeline pipeline(n + 16);
+    // cores 2, 4, 6: separate physical cores, same as bench-queue
+    if (pinned) pipeline.pin_threads({2, 4, 6});
+    const auto r = pipeline.run(stream, false, rate);
+
+    char label[96];
+    std::snprintf(label, sizeof(label), "%s paced %.1fM msg/s", pinned ? "pinned" : "unpinned",
+                  rate / 1e6);
+    std::printf("%s: %zu messages timed, p50 %u ns, p99 %u ns, p99.9 %u ns, max %u ns\n", label,
+                r.latency_ns.size(), percentile(r.latency_ns, 50), percentile(r.latency_ns, 99),
+                percentile(r.latency_ns, 99.9), percentile(r.latency_ns, 100));
+    print_histogram(r.latency_ns);
+
+    const auto buckets = latency_histogram(r.latency_ns);
+    if (!csv_path.empty()) {
+        if (!write_text_file(csv_path, histogram_csv(buckets))) {
+            std::fprintf(stderr, "can't write %s\n", csv_path.c_str());
+            return 1;
+        }
+        std::printf("wrote %s\n", csv_path.c_str());
+    }
+    if (!svg_path.empty()) {
+        const std::string title = std::string("Pipeline latency, ") + label + ", " +
+                                  std::to_string(r.latency_ns.size()) + " messages";
+        if (!write_text_file(svg_path, histogram_svg(buckets, title))) {
+            std::fprintf(stderr, "can't write %s\n", svg_path.c_str());
+            return 1;
+        }
+        std::printf("wrote %s\n", svg_path.c_str());
+    }
+    return 0;
 }
 
 /// Feeds `stream` one message at a time through a Session and times each one with the TSC.
@@ -319,6 +380,7 @@ int main(int argc, char** argv) {
         const std::size_t n = argc > 2 ? std::strtoull(argv[2], nullptr, 10) : 2'000'000;
         return bench_queue(n);
     }
+    if (argc > 1 && std::strcmp(argv[1], "latency-hist") == 0) return latency_hist_cmd(argc, argv);
     if (argc > 1 && std::strcmp(argv[1], "--info") == 0) {
         print_info();
         return 0;
@@ -330,6 +392,7 @@ int main(int argc, char** argv) {
     std::printf(
         "usage: matchbook --info\n       matchbook bench-protocol [messages]\n       matchbook "
         "bench-queue [messages]\n       matchbook replay [--synthetic N | --trades file.csv "
-        "--symbol BTC-USD]\n");
+        "--symbol BTC-USD]\n       matchbook latency-hist [--messages N] [--rate msg/s] [--pin] "
+        "[--csv out.csv] [--svg out.svg]\n");
     return argc > 1 ? 1 : 0;
 }
