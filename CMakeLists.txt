@@ -57,6 +57,7 @@ configure_file(include/matchbook/version.hpp.in
 add_library(matchbook
   src/book.cpp
   src/engine.cpp
+  src/histogram.cpp
   src/pipeline.cpp
   src/price.cpp
   src/protocol.cpp

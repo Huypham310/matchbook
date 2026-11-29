@@ -15,6 +15,7 @@ add_executable(matchbook_tests
   test_book_differential.cpp
   test_engine.cpp
   test_engine_differential.cpp
+  test_histogram.cpp
   test_price.cpp
   test_protocol.cpp
   test_replay.cpp
